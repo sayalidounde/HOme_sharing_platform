@@ -1,0 +1,178 @@
+<% layout("/layouts/boilerplate") -%>
+
+<body>
+    <style>
+        /* --- FILTER BAR WRAPPER --- */
+        #filters {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky; /* optional: stays on top when scrolling */
+            top: 0;
+            background-color: #fff;
+            z-index: 100;
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #ddd;
+            overflow: hidden;
+        }
+
+        /* --- SCROLLABLE ICON CONTAINER --- */
+        .filter-scroll {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            scrollbar-width: none; /* Firefox */
+            -webkit-overflow-scrolling: touch; /* iOS smooth scroll */
+        }
+
+        .filter-scroll::-webkit-scrollbar {
+            display: none; /* Chrome/Safari */
+        }
+
+        /* --- EACH FILTER ICON --- */
+        .filter {
+            flex: 0 0 auto;
+            text-align: center;
+            margin-right: 1.5rem;
+            opacity: 0.7;
+            transition: all 0.2s ease;
+        }
+
+        .filter:hover {
+            opacity: 1;
+            cursor: pointer;
+            transform: scale(1.05);
+        }
+
+        .filter i {
+            font-size: 1.5rem;
+        }
+
+        .filter p {
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+        }
+
+        /* --- TAX TOGGLE --- */
+        .tax-toggle {
+            flex: 0 0 auto;
+            margin-left: 1rem;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        /* --- RESPONSIVE TUNING --- */
+        @media (max-width: 768px) {
+            .filter i {
+                font-size: 1.2rem;
+            }
+
+            .filter p {
+                font-size: 0.7rem;
+            }
+
+            .tax-toggle label {
+                font-size: 0.8rem;
+            }
+        }
+
+        .tax-info{
+            display: none;
+        }
+        .tax-toggle{
+            border: 2px solid black;
+            border-radius: 1rem;
+            height: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+
+    <!-- FILTER BAR -->
+    <div id="filters">
+        <div class="filter-scroll" id="scrollContainer">
+            <div class="filter"><i class="fa-solid fa-fire"></i><p>Trending</p></div>
+            <div class="filter"><i class="fa-solid fa-bed"></i><p>Rooms</p></div>
+            <div class="filter"><i class="fa-solid fa-mountain-city"></i><p>Iconic Cities</p></div>
+            <div class="filter"><i class="fa-solid fa-mountain"></i><p>Mountains</p></div>
+            <div class="filter"><i class="fa-solid fa-chess"></i><p>Castles</p></div>
+            <div class="filter"><i class="fa-solid fa-person-swimming"></i><p>Amazing pools</p></div>
+            <div class="filter"><i class="fa-solid fa-campground"></i><p>Camping</p></div>
+            <div class="filter"><i class="fa-solid fa-cow"></i><p>Farms</p></div>
+            <div class="filter"><i class="fa-solid fa-snowflake"></i><p>Arctic</p></div>
+            <div class="filter"><i class="fa-solid fa-umbrella-beach"></i><p>Beach</p></div>
+            <div class="filter"><i class="fa-solid fa-house-user"></i><p>Cabins</p></div>
+            <div class="filter"><i class="fa-solid fa-water"></i><p>Lake-side</p></div>
+            <div class="filter"><i class="fa-solid fa-sailboat"></i><p>Surfing</p></div>
+            <div class="filter"><i class="fa-solid fa-house-flood-water"></i><p>Lakefront</p></div>
+            <div class="filter"><i class="fa-solid fa-place-of-worship"></i><p>Historic</p></div>
+        </div>
+
+        <div class="tax-toggle">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="switchCheckDefault">
+                <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- LISTINGS SECTION -->
+    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+        <% for(let listing of allListings){ %>
+            <a href="/listings/<%= listing._id %>" class="listing-link">
+                <div class="card col listing-card">
+                    <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image" style="height: 20rem;">
+                    <div class="card-img-overlay">Show</div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            <b><%= listing.title %></b><br>
+                            &#x20B9; <%= listing.price %> / Night
+                            <i class="tax-info"> &nbsp; &nbsp; +18% GST</i>
+                        </p>
+                    </div>
+                </div>
+            </a>
+        <% } %>
+    </div>
+
+    <!-- JS for click + drag scroll -->
+    <script>
+        const scrollContainer = document.getElementById('scrollContainer');
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        scrollContainer.addEventListener('mousedown', (e) => {
+            isDown = true;
+            scrollContainer.classList.add('active');
+            startX = e.pageX - scrollContainer.offsetLeft;
+            scrollLeft = scrollContainer.scrollLeft;
+        });
+        scrollContainer.addEventListener('mouseleave', () => {
+            isDown = false;
+        });
+        scrollContainer.addEventListener('mouseup', () => {
+            isDown = false;
+        });
+        scrollContainer.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - scrollContainer.offsetLeft;
+            const walk = (x - startX) * 2; //scroll-fast
+            scrollContainer.scrollLeft = scrollLeft - walk;
+        });
+
+        // Toggle switch listener
+        let taxSwitch=document.getElementById("switchCheckDefault").addEventListener("click", () => {
+            let taxInfo = document.getElementsByClassName("tax-info");
+            for(info of taxInfo){
+                if(info.style.display != "inline")
+            info.style.display = "inline";
+                else
+            info.style.display = "none";
+
+            };
+        });
+    </script>
+</body>
